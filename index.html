@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEURON AGENT — Next-Gen AI Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #00f5ff;
+    --primary-dim: #00b8c4;
+    --accent: #7c3aed;
+    --accent-glow: #a855f7;
+    --bg-deep: #020408;
+    --bg-dark: #050c14;
+    --bg-card: #0a1628;
+    --bg-card2: #0d1e35;
+    --text: #e2f4ff;
+    --text-muted: #6b8fa8;
+    --border: rgba(0,245,255,0.12);
+    --border-glow: rgba(0,245,255,0.35);
+    --grid-color: rgba(0,245,255,0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--primary);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, opacity 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Ambient orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 600px; height: 600px; background: rgba(0,245,255,0.04); top: -200px; right: -100px; }
+  .orb-2 { width: 500px; height: 500px; background: rgba(124,58,237,0.06); bottom: 10%; left: -100px; }
+  .orb-3 { width: 400px; height: 400px; background: rgba(0,245,255,0.03); top: 40%; right: 20%; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 72px;
+    background: rgba(2,4,8,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    position: relative;
+  }
+  .logo-icon svg { width: 100%; height: 100%; }
+
+  .logo-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--primary);
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+  }
+  .logo-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    margin-top: -2px;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex; gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--primary);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--primary); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--bg-deep);
+    background: var(--primary);
+    border: none;
+    padding: 10px 24px;
+    cursor: none;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.3s, box-shadow 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .nav-cta:hover {
+    background: #fff;
+    box-shadow: 0 0 30px rgba(0,245,255,0.4);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 120px 5% 80px;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--primary);
+    border: 1px solid var(--border-glow);
+    padding: 6px 18px;
+    letter-spacing: 2px;
+    margin-bottom: 48px;
+    background: rgba(0,245,255,0.03);
+    animation: fadeInDown 0.8s ease both;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+    animation: fadeInUp 0.8s 0.2s ease both;
+  }
+  .hero-title span.outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--primary);
+    text-shadow: none;
+  }
+  .hero-title span.glow {
+    color: var(--primary);
+    text-shadow: 0 0 40px rgba(0,245,255,0.5), 0 0 80px rgba(0,245,255,0.2);
+  }
+
+  .hero-subtitle-line {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 3vw, 36px);
+    font-weight: 400;
+    color: var(--accent-glow);
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    animation: fadeInUp 0.8s 0.35s ease both;
+  }
+
+  .hero-desc {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text-muted);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 56px;
+    animation: fadeInUp 0.8s 0.5s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px; align-items: center;
+    flex-wrap: wrap; justify-content: center;
+    animation: fadeInUp 0.8s 0.65s ease both;
+  }
+
+  .btn-primary {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--bg-deep);
+    background: var(--primary);
+    padding: 16px 36px;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: none;
+    display: inline-block;
+  }
+  .btn-primary:hover {
+    background: #fff;
+    box-shadow: 0 0 40px rgba(0,245,255,0.5), 0 0 80px rgba(0,245,255,0.2);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--primary);
+    background: transparent;
+    border: 1px solid var(--border-glow);
+    padding: 15px 36px;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: none;
+    display: inline-block;
+  }
+  .btn-secondary:hover {
+    background: rgba(0,245,255,0.08);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+  }
+
+  /* Hero visual — neural network */
+  .hero-visual {
+    margin-top: 80px;
+    width: 100%;
+    max-width: 900px;
+    height: 240px;
+    position: relative;
+    animation: fadeIn 1.2s 0.8s ease both;
+  }
+  .hero-visual canvas {
+    width: 100%; height: 100%;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: rgba(5,12,20,0.8);
+    display: flex;
+    overflow: hidden;
+  }
+  .stat-item {
+    flex: 1;
+    padding: 28px 20px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:hover { background: rgba(0,245,255,0.03); }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--primary);
+    display: block;
+    text-shadow: 0 0 20px rgba(0,245,255,0.4);
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative; z-index: 1;
+    padding: 100px 5%;
+  }
+
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--primary);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .section-title span { color: var(--primary); }
+  .section-desc {
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1px;
+    margin-top: 60px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--border);
+  }
+
+  .feature-card {
+    background: var(--bg-card);
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .feature-card:hover { background: var(--bg-card2); }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 52px; height: 52px;
+    margin-bottom: 24px;
+    color: var(--primary);
+  }
+  .feature-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+  .feature-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .feature-num {
+    position: absolute;
+    top: 28px; right: 28px;
+    font-family: 'Orbitron', monospace;
+    font-size: 40px;
+    font-weight: 900;
+    color: rgba(0,245,255,0.05);
+    pointer-events: none;
+  }
+
+  /* HOW IT WORKS */
+  .how-it-works {
+    background: rgba(5,12,20,0.6);
+  }
+
+  .steps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 60px;
+    max-width: 800px;
+  }
+  .step {
+    display: flex;
+    gap: 40px;
+    padding: 36px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .step:last-child { border-bottom: none; }
+  .step:hover { padding-left: 12px; }
+
+  .step-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--primary);
+    background: rgba(0,245,255,0.08);
+    border: 1px solid var(--border-glow);
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+  .step-content h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .step-content p {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* CAPABILITIES */
+  .capabilities-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 60px;
+  }
+  @media (max-width: 768px) {
+    .capabilities-grid { grid-template-columns: 1fr; }
+  }
+
+  .capability-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    transition: all 0.3s;
+    cursor: none;
+  }
+  .capability-item:hover {
+    border-color: var(--border-glow);
+    background: var(--bg-card2);
+    transform: translateX(4px);
+  }
+  .cap-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(0,245,255,0.6);
+  }
+  .cap-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    text-align: center;
+    background: linear-gradient(180deg, var(--bg-deep) 0%, rgba(0,245,255,0.03) 50%, var(--bg-deep) 100%);
+  }
+  .cta-section .section-title {
+    font-size: clamp(32px, 5vw, 60px);
+    max-width: 700px;
+    margin: 0 auto 24px;
+  }
+  .cta-section .section-desc {
+    max-width: 480px;
+    margin: 0 auto 48px;
+  }
+
+  /* SOCIAL / FOOTER */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 60px 5% 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .footer-logo .logo-text { font-size: 20px; }
+
+  .social-links {
+    display: flex; gap: 16px;
+  }
+  .social-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 24px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+    cursor: none;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .social-link:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(0,245,255,0.06);
+    transform: translateY(-2px);
+  }
+  .social-link svg {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+  }
+
+  .footer-bottom {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-align: center;
+    opacity: 0.5;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .stats-bar { flex-wrap: wrap; }
+    .stat-item { flex: 1 1 50%; border-bottom: 1px solid var(--border); }
+    .hero-actions { flex-direction: column; }
+    .features-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAVIGATION -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Neuron logo: central node + radiating connections -->
+        <circle cx="21" cy="21" r="5" fill="#00f5ff" opacity="0.9"/>
+        <circle cx="21" cy="21" r="8" fill="none" stroke="#00f5ff" stroke-width="0.5" opacity="0.4"/>
+        <!-- Dendrites -->
+        <line x1="21" y1="13" x2="21" y2="6" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+        <circle cx="21" cy="5" r="1.5" fill="#00f5ff" opacity="0.6"/>
+        <line x1="21" y1="29" x2="21" y2="36" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+        <circle cx="21" cy="37" r="1.5" fill="#00f5ff" opacity="0.6"/>
+        <line x1="13" y1="21" x2="6" y2="21" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+        <circle cx="5" cy="21" r="1.5" fill="#00f5ff" opacity="0.6"/>
+        <line x1="29" y1="21" x2="36" y2="21" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+        <circle cx="37" cy="21" r="1.5" fill="#00f5ff" opacity="0.6"/>
+        <!-- Diagonal -->
+        <line x1="15" y1="15" x2="10" y2="10" stroke="#7c3aed" stroke-width="1" opacity="0.6"/>
+        <circle cx="9" cy="9" r="1.5" fill="#a855f7" opacity="0.7"/>
+        <line x1="27" y1="27" x2="32" y2="32" stroke="#7c3aed" stroke-width="1" opacity="0.6"/>
+        <circle cx="33" cy="33" r="1.5" fill="#a855f7" opacity="0.7"/>
+        <line x1="27" y1="15" x2="32" y2="10" stroke="#7c3aed" stroke-width="1" opacity="0.6"/>
+        <circle cx="33" cy="9" r="1.5" fill="#a855f7" opacity="0.7"/>
+        <line x1="15" y1="27" x2="10" y2="32" stroke="#7c3aed" stroke-width="1" opacity="0.6"/>
+        <circle cx="9" cy="33" r="1.5" fill="#a855f7" opacity="0.7"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">NEURON</div>
+      <div class="logo-sub">AGENT</div>
+    </div>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#capabilities">Capabilities</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+
+  <a href="#contact" class="nav-cta">GET ACCESS</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="dot"></div>
+    SYSTEM ONLINE — NEURAL CORE v4.1 ACTIVE
+  </div>
+
+  <h1 class="hero-title">
+    <span class="glow">NEURON</span><br>
+    <span class="outline">AGENT</span>
+  </h1>
+
+  <div class="hero-subtitle-line">Intelligence. Redefined.</div>
+
+  <p class="hero-desc">
+    Next-generation autonomous AI agent powered by deep neural architecture. Perceive, reason, and act — with precision beyond human scale.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">DEPLOY AGENT</a>
+    <a href="#how-it-works" class="btn-secondary">EXPLORE SYSTEM</a>
+  </div>
+
+  <div class="hero-visual">
+    <canvas id="neuralCanvas"></canvas>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num">99.7%</span>
+    <span class="stat-label">Accuracy Rate</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">0.3ms</span>
+    <span class="stat-label">Response Time</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">1.2B+</span>
+    <span class="stat-label">Parameters</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">24/7</span>
+    <span class="stat-label">Autonomous Ops</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">∞</span>
+    <span class="stat-label">Scalability</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="reveal">
+    <span class="section-tag">// CORE ARCHITECTURE</span>
+    <h2 class="section-title">Built for the <span>Next Era</span></h2>
+    <p class="section-desc">Every module engineered for maximum intelligence density. No bottlenecks. No limits.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-num">01</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M26 4 L48 26 L26 48 L4 26 Z" stroke-dasharray="4 2"/>
+          <circle cx="26" cy="26" r="10"/>
+          <line x1="26" y1="16" x2="26" y2="4"/>
+          <line x1="36" y1="26" x2="48" y2="26"/>
+          <line x1="26" y1="36" x2="26" y2="48"/>
+          <line x1="16" y1="26" x2="4" y2="26"/>
+        </svg>
+      </div>
+      <div class="feature-title">Autonomous Reasoning</div>
+      <p class="feature-desc">Multi-step logical inference chains that self-correct and adapt. The agent thinks before it acts, every single time.</p>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.1s">
+      <div class="feature-num">02</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="8" y="8" width="36" height="36" rx="2"/>
+          <path d="M16 26 L22 32 L36 18"/>
+          <circle cx="26" cy="8" r="3"/>
+          <circle cx="44" cy="26" r="3"/>
+          <circle cx="26" cy="44" r="3"/>
+          <circle cx="8" cy="26" r="3"/>
+        </svg>
+      </div>
+      <div class="feature-title">Real-Time Learning</div>
+      <p class="feature-desc">Continuous in-context adaptation without retraining. Neuron Agent evolves with every interaction, building richer world models.</p>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.2s">
+      <div class="feature-num">03</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="26" cy="26" r="18"/>
+          <circle cx="26" cy="26" r="10"/>
+          <circle cx="26" cy="26" r="4" fill="currentColor"/>
+          <line x1="26" y1="8" x2="26" y2="0" opacity="0.5"/>
+          <line x1="44" y1="26" x2="52" y2="26" opacity="0.5"/>
+          <line x1="26" y1="44" x2="26" y2="52" opacity="0.5"/>
+          <line x1="8" y1="26" x2="0" y2="26" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="feature-title">Deep Perception</div>
+      <p class="feature-desc">Multi-modal sensory processing across text, code, data structures, and visual inputs. See everything, miss nothing.</p>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.3s">
+      <div class="feature-num">04</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M10 42 L10 20 L26 10 L42 20 L42 42 Z"/>
+          <path d="M18 42 L18 30 L26 26 L34 30 L34 42"/>
+          <line x1="26" y1="10" x2="26" y2="26"/>
+          <circle cx="26" cy="26" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="feature-title">Tool Orchestration</div>
+      <p class="feature-desc">Seamlessly control APIs, databases, code environments, and external services. One agent to orchestrate them all.</p>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.4s">
+      <div class="feature-num">05</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 26 Q14 10 26 26 Q38 42 48 26"/>
+          <circle cx="4" cy="26" r="3" fill="currentColor"/>
+          <circle cx="48" cy="26" r="3" fill="currentColor"/>
+          <circle cx="26" cy="26" r="3"/>
+          <path d="M4 34 Q14 18 26 34 Q38 50 48 34" opacity="0.3"/>
+          <path d="M4 18 Q14 2 26 18 Q38 34 48 18" opacity="0.3"/>
+        </svg>
+      </div>
+      <div class="feature-title">Parallel Processing</div>
+      <p class="feature-desc">Spawn multiple reasoning threads simultaneously. Complex workflows decomposed and solved in parallel execution streams.</p>
+    </div>
+
+    <div class="feature-card reveal" style="transition-delay:0.5s">
+      <div class="feature-num">06</div>
+      <div class="feature-icon">
+        <svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="12" y="8" width="28" height="36" rx="2"/>
+          <rect x="6" y="14" width="28" height="36" rx="2" opacity="0.4"/>
+          <line x1="18" y1="20" x2="34" y2="20"/>
+          <line x1="18" y1="28" x2="34" y2="28"/>
+          <line x1="18" y1="36" x2="28" y2="36"/>
+        </svg>
+      </div>
+      <div class="feature-title">Memory Architecture</div>
+      <p class="feature-desc">Episodic, semantic, and procedural memory layers. The agent remembers what matters and retrieves it with perfect fidelity.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="reveal">
+    <span class="section-tag">// EXECUTION PROTOCOL</span>
+    <h2 class="section-title">How <span>Neuron</span> Works</h2>
+    <p class="section-desc">A precise, deterministic pipeline from input to outcome — designed for reliability at any scale.</p>
+  </div>
+
+  <div class="steps-container">
+    <div class="step reveal">
+      <div class="step-number">01</div>
+      <div class="step-content">
+        <h3>PERCEPTION LAYER</h3>
+        <p>Raw inputs — natural language, structured data, code, files — are parsed and embedded into high-dimensional semantic space for rich contextual understanding.</p>
+      </div>
+    </div>
+    <div class="step reveal" style="transition-delay:0.1s">
+      <div class="step-number">02</div>
+      <div class="step-content">
+        <h3>REASONING ENGINE</h3>
+        <p>Chain-of-thought decomposition breaks objectives into atomic sub-tasks. The agent plans, evaluates alternatives, and selects optimal execution paths dynamically.</p>
+      </div>
+    </div>
+    <div class="step reveal" style="transition-delay:0.2s">
+      <div class="step-number">03</div>
+      <div class="step-content">
+        <h3>ACTION DISPATCH</h3>
+        <p>Validated actions are dispatched to target systems with atomic rollback guarantees. Every operation is logged, auditable, and reversible by design.</p>
+      </div>
+    </div>
+    <div class="step reveal" style="transition-delay:0.3s">
+      <div class="step-number">04</div>
+      <div class="step-content">
+        <h3>FEEDBACK LOOP</h3>
+        <p>Outputs are observed, outcomes measured against objectives, and the reasoning trace updated. Failure becomes signal; the agent improves with each cycle.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section id="capabilities">
+  <div class="reveal">
+    <span class="section-tag">// SYSTEM CAPABILITIES</span>
+    <h2 class="section-title">What <span>Neuron</span> Can Do</h2>
+    <p class="section-desc">A comprehensive suite of intelligent capabilities ready to deploy across any domain.</p>
+  </div>
+
+  <div class="capabilities-grid">
+    <div class="capability-item reveal"><div class="cap-dot"></div><span class="cap-text">Natural Language Understanding & Generation</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.05s"><div class="cap-dot"></div><span class="cap-text">Autonomous Code Writing & Debugging</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.1s"><div class="cap-dot"></div><span class="cap-text">Web Research & Data Aggregation</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.15s"><div class="cap-dot"></div><span class="cap-text">Multi-Agent Task Coordination</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.2s"><div class="cap-dot"></div><span class="cap-text">Database Query & Analytics</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.25s"><div class="cap-dot"></div><span class="cap-text">Document Analysis & Summarization</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.3s"><div class="cap-dot"></div><span class="cap-text">API Integration & Workflow Automation</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.35s"><div class="cap-dot"></div><span class="cap-text">Long-Horizon Planning & Execution</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.4s"><div class="cap-dot"></div><span class="cap-text">Real-Time Decision Making</span></div>
+    <div class="capability-item reveal" style="transition-delay:0.45s"><div class="cap-dot"></div><span class="cap-text">Secure Sandboxed Code Execution</span></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="reveal">
+    <span class="section-tag">// INITIALIZE CONNECTION</span>
+    <h2 class="section-title">Ready to <span>Deploy</span> Neuron Agent?</h2>
+    <p class="section-desc">Join the frontier. Get early access and deploy autonomous intelligence in your workflow today.</p>
+    <div class="hero-actions">
+      <a href="https://t.me/vernica87" target="_blank" class="btn-primary">REQUEST ACCESS</a>
+      <a href="https://x.com/xhimpho" target="_blank" class="btn-secondary">FOLLOW UPDATES</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo nav-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="21" cy="21" r="5" fill="#00f5ff" opacity="0.9"/>
+        <circle cx="21" cy="21" r="8" fill="none" stroke="#00f5ff" stroke-width="0.5" opacity="0.4"/>
+        <line x1="21" y1="13" x2="21" y2="6" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+        <circle cx="21" cy="5" r="1.5" fill="#00f5ff" opacity="0.6"/>
+        <line x1="21" y1="29" x2="21" y2="36" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+        <circle cx="21" cy="37" r="1.5" fill="#00f5ff" opacity="0.6"/>
+        <line x1="13" y1="21" x2="6" y2="21" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+        <circle cx="5" cy="21" r="1.5" fill="#00f5ff" opacity="0.6"/>
+        <line x1="29" y1="21" x2="36" y2="21" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+        <circle cx="37" cy="21" r="1.5" fill="#00f5ff" opacity="0.6"/>
+        <line x1="15" y1="15" x2="10" y2="10" stroke="#7c3aed" stroke-width="1" opacity="0.6"/>
+        <circle cx="9" cy="9" r="1.5" fill="#a855f7" opacity="0.7"/>
+        <line x1="27" y1="27" x2="32" y2="32" stroke="#7c3aed" stroke-width="1" opacity="0.6"/>
+        <circle cx="33" cy="33" r="1.5" fill="#a855f7" opacity="0.7"/>
+        <line x1="27" y1="15" x2="32" y2="10" stroke="#7c3aed" stroke-width="1" opacity="0.6"/>
+        <circle cx="33" cy="9" r="1.5" fill="#a855f7" opacity="0.7"/>
+        <line x1="15" y1="27" x2="10" y2="32" stroke="#7c3aed" stroke-width="1" opacity="0.6"/>
+        <circle cx="9" cy="33" r="1.5" fill="#a855f7" opacity="0.7"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">NEURON AGENT</div>
+      <div class="logo-sub">Autonomous Intelligence System</div>
+    </div>
+  </div>
+
+  <div class="social-links">
+    <!-- X (Twitter) -->
+    <a href="https://x.com/xhimpho" target="_blank" class="social-link">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+      @xhimpho
+    </a>
+
+    <!-- Telegram -->
+    <a href="https://t.me/vernica87" target="_blank" class="social-link">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M11.944 0A12 12 0 1 0 24 12 12 12 0 0 0 11.944 0zM16.5 7.52l-1.944 9.154c-.145.658-.537.818-1.084.508l-3-2.21-1.448 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.808.867z"/>
+      </svg>
+      t.me/vernica87
+    </a>
+  </div>
+
+  <div class="footer-bottom">
+    &copy; 2026 NEURON AGENT — ALL SYSTEMS OPERATIONAL &nbsp;|&nbsp; NEURAL CORE v4.1
+  </div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+    ring.style.width = '60px'; ring.style.height = '60px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+    ring.style.width = '36px'; ring.style.height = '36px';
+  });
+});
+
+// Neural canvas
+const canvas = document.getElementById('neuralCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = canvas.parentElement.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.parentElement.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const W = () => canvas.parentElement.offsetWidth;
+const H = () => canvas.parentElement.offsetHeight;
+
+const nodes = [];
+const NODE_COUNT = 40;
+
+for (let i = 0; i < NODE_COUNT; i++) {
+  nodes.push({
+    x: Math.random() * W(),
+    y: Math.random() * H(),
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 2.5 + 1,
+    pulse: Math.random() * Math.PI * 2,
+  });
+}
+
+function draw() {
+  const w = W(), h = H();
+  ctx.clearRect(0, 0, w, h);
+
+  nodes.forEach(n => {
+    n.x += n.vx;
+    n.y += n.vy;
+    n.pulse += 0.03;
+    if (n.x < 0 || n.x > w) n.vx *= -1;
+    if (n.y < 0 || n.y > h) n.vy *= -1;
+  });
+
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < 140) {
+        const alpha = (1 - dist / 140) * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(0, 245, 255, ${alpha})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  nodes.forEach(n => {
+    const glow = (Math.sin(n.pulse) + 1) / 2;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0, 245, 255, ${0.4 + glow * 0.6})`;
+    ctx.fill();
+  });
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
